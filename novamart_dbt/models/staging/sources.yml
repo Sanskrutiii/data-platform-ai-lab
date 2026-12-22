@@ -1,0 +1,10 @@
+version: 2
+sources:
+  - name: novamart
+    schema: public
+    tables:
+      - name: customers
+      - name: products
+      - name: orders
+      - name: order_items
+      - name: payments

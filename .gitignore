@@ -1,0 +1,12 @@
+.venv/
+venv/
+venv-new/
+__pycache__/
+.env
+*.pyc
+.pytest_cache/
+target/
+dbt_packages/
+logs/
+.DS_Store
+profiles.yml

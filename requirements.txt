@@ -1,0 +1,12 @@
+# Data manipulation
+pandas>=2.2,<4.0
+
+# API ingestion
+requests>=2.32,<3.0
+
+# Environment variables and secrets
+python-dotenv>=1.0,<2.0
+
+psycopg[binary]>=3.2,<4.0
+
+dbt-postgres>=1.11,<1.12
