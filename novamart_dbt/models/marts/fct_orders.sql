@@ -1,3 +1,9 @@
+{{ config(
+    materialized='incremental',
+    unique_key='order_id',
+    incremental_strategy='delete+insert'
+) }}
+
 WITH item_summary AS (
     SELECT
         order_id,
@@ -5,6 +11,18 @@ WITH item_summary AS (
         SUM(quantity * unit_price) AS order_revenue
     FROM {{ ref('stg_order_items') }}
     GROUP BY order_id
+),
+
+orders AS (
+    SELECT *
+    FROM {{ ref('stg_orders') }}
+
+    {% if is_incremental() %}
+        WHERE order_id > (
+            SELECT COALESCE(MAX(order_id), 0)
+            FROM {{ this }}
+        )
+    {% endif %}
 )
 
 SELECT
@@ -19,5 +37,6 @@ SELECT
         THEN COALESCE(i.order_revenue, 0)
         ELSE 0
     END AS completed_revenue
-FROM {{ ref('stg_orders') }} o
-LEFT JOIN item_summary i ON o.order_id = i.order_id
+FROM orders o
+LEFT JOIN item_summary i
+    ON o.order_id = i.order_id
