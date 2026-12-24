@@ -10,3 +10,7 @@ python-dotenv>=1.0,<2.0
 psycopg[binary]>=3.2,<4.0
 
 dbt-postgres>=1.11,<1.12
+# InsightIQ application
+fastapi>=0.115,<1.0
+uvicorn[standard]>=0.30,<1.0
+streamlit>=1.40,<2.0
