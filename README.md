@@ -14,53 +14,63 @@ The objective is to demonstrate how reliable data pipelines can power intelligen
 ## 1. Solution Architecture
 
 ```mermaid
-flowchart TD
-    A[Retail CSV Data] --> B[DataPulse: Python Ingestion]
-    B --> C[(PostgreSQL)]
-    C --> D[dbt Staging Models]
-    D --> E[Analytics Marts]
-    E --> F[dbt Data Quality Tests]
 
-    G[Local Pipeline Runner] --> B
-    H[Apache Airflow DAG] --> B
-    I[GitHub Actions CI] --> B
-    I --> D
-    I --> F
+flowchart TB
+    subgraph DP["DATAPULSE — DATA ENGINEERING"]
+        A["Retail CSV Files<br/>Customers · Products · Orders<br/>Order Items · Payments"]
+        B["Python Ingestion<br/>SHA-256 · Batch Tracking<br/>Insert / Update Handling"]
+        C[("PostgreSQL<br/>Source Tables")]
+        D["dbt Transformations<br/>Staging Models"]
+        E["Analytics Marts<br/>fct_orders<br/>dim_customers<br/>fct_revenue_by_category"]
+        F["dbt Data Quality Tests"]
 
-    E --> J[InsightIQ]
-    J --> K[Natural Language Question]
-    K --> L[Gemini LLM]
-    L --> M[SQL Generation]
-    M --> N[SQL Validation]
-    N --> O[Read-only PostgreSQL]
-    O --> P[Query Results]
-    P --> Q[Plotly Visualizations]
-    P --> R[CSV Export]
-```
+        A --> B --> C --> D --> E
+        E --> F
+    end
 
-### Project relationship
+    subgraph ORCH["ORCHESTRATION & CI"]
+        G["Local Pipeline Runner"]
+        H["Apache Airflow DAG<br/>Runtime Deployment Pending"]
+        I["GitHub Actions<br/>Automated CI"]
+    end
 
-DataPulse creates and maintains the analytics layer. InsightIQ consumes approved analytics and source tables to answer business questions through a natural-language interface.
+    G -.-> B
+    G -.-> D
+    H -.-> B
+    H -.-> D
+    I -.-> B
+    I -.-> D
+    I -.-> F
 
----
+    subgraph IQ["INSIGHTIQ — AI-POWERED BUSINESS INTELLIGENCE"]
+        J["Streamlit Dashboard<br/>Natural Language Questions"]
+        K["FastAPI Backend"]
+        L["AI Query Engine"]
+        M["Gemini SQL Generator"]
+        N["SQLGlot Validator<br/>Query Intent Validation"]
+        O["Read-only Database Layer"]
+        P["Query Results"]
+        Q["Gemini Chart Generator"]
+        R["Plotly Visualizations<br/>Tables · CSV Export"]
 
-## 2. Technology Stack
+        J --> K --> L --> M --> N --> O
+        P --> Q --> R
+        R --> J
+    end
 
-| Area | Technologies |
-|---|---|
-| Programming | Python 3.12 |
-| Database | PostgreSQL |
-| Data ingestion | Python, psycopg |
-| Transformation | dbt Core, dbt-postgres |
-| Orchestration | Apache Airflow DAG |
-| CI | GitHub Actions |
-| AI / LLM | Google Gemini API |
-| Backend | FastAPI |
-| Frontend | Streamlit |
-| SQL validation | SQLGlot |
-| Visualization | Plotly |
-| Testing | pytest, dbt tests |
-| Version control | Git, GitHub |
+    E --> O
+    O --> C
+    O --> P
+
+    classDef source fill:#243447,stroke:#60a5fa,color:#ffffff
+    classDef processing fill:#243b35,stroke:#34d399,color:#ffffff
+    classDef ai fill:#3b3154,stroke:#c4b5fd,color:#ffffff
+    classDef security fill:#49352b,stroke:#fb923c,color:#ffffff
+
+    class A,C source
+    class B,D,E,F,G,H,I processing
+    class J,K,L,M,Q,R ai
+    class N,O security
 
 ---
 
