@@ -228,14 +228,29 @@ CI uses temporary credentials and does not require access to the developer's loc
 
 InsightIQ is an AI-powered business intelligence assistant that allows users to query retail data using natural language.
 
-Instead of manually writing SQL, users can ask questions such as:
+InsightIQ uses Gemini to interpret questions and generate SQL, validates the generated query, executes it against PostgreSQL, and displays the results as charts or tables.
 
+Instead of manually writing SQL, users can ask questions such as:
 - Show monthly completed revenue for 2026.
 - Which category had the highest revenue in May 2026?
 - How many completed orders were received each month?
-- Show revenue by product category.
 
-InsightIQ uses Gemini to interpret questions and generate SQL, validates the generated query, executes it against PostgreSQL, and displays the results as charts or tables.
+### Dashboard Preview
+
+![InsightIQ Dashboard](docs/screenshots/insightiq-dashboard.png)
+
+### Monthly Revenue Analysis
+
+![Monthly Revenue](docs/screenshots/insightiq-monthly-revenue.png)
+
+### Category Analysis
+
+![Category Analysis](docs/screenshots/insightiq-category-analysis.png)
+
+### Generated SQL and Results
+
+![SQL Results](docs/screenshots/insightiq-sql-results.png)
+
 
 ## 7. InsightIQ Architecture
 
