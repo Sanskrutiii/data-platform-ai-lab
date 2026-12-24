@@ -5,7 +5,7 @@ An end-to-end data engineering and AI-powered analytics portfolio project built 
 This repository contains two connected projects:
 
 - **DataPulse:** A retail data engineering platform for ingestion, incremental processing, analytics transformations, data quality, orchestration, and CI.
-- **InsightIQ:** An AI-powered business intelligence assistant that converts natural-language questions into validated SQL queries, executes them against approved analytics data, and generates visualizations.
+- **InsightIQ:** An AI-powered business intelligence assistant that converts natural-language questions into validated SQL queries, executes them against approved database tables, and generates visualizations.
 
 The objective is to demonstrate how reliable data pipelines can power intelligent, self-service analytics applications.
 
@@ -14,24 +14,26 @@ The objective is to demonstrate how reliable data pipelines can power intelligen
 ## 1. Solution Architecture
 
 ```mermaid
-
 flowchart TB
-    subgraph DP["DATAPULSE — DATA ENGINEERING"]
-        A["Retail CSV Files<br/>Customers · Products · Orders<br/>Order Items · Payments"]
-        B["Python Ingestion<br/>SHA-256 · Batch Tracking<br/>Insert / Update Handling"]
+    subgraph DP["DATAPULSE - DATA ENGINEERING"]
+        A["Retail CSV Files<br/>Customers, Products, Orders<br/>Order Items, Payments"]
+        B["Python Ingestion<br/>SHA-256 and Batch Tracking<br/>Insert and Update Handling"]
         C[("PostgreSQL<br/>Source Tables")]
         D["dbt Transformations<br/>Staging Models"]
         E["Analytics Marts<br/>fct_orders<br/>dim_customers<br/>fct_revenue_by_category"]
         F["dbt Data Quality Tests"]
 
-        A --> B --> C --> D --> E
+        A --> B
+        B --> C
+        C --> D
+        D --> E
         E --> F
     end
 
-    subgraph ORCH["ORCHESTRATION & CI"]
+    subgraph ORCH["ORCHESTRATION AND CI"]
         G["Local Pipeline Runner"]
         H["Apache Airflow DAG<br/>Runtime Deployment Pending"]
-        I["GitHub Actions<br/>Automated CI"]
+        I["GitHub Actions CI"]
     end
 
     G -.-> B
@@ -42,7 +44,7 @@ flowchart TB
     I -.-> D
     I -.-> F
 
-    subgraph IQ["INSIGHTIQ — AI-POWERED BUSINESS INTELLIGENCE"]
+    subgraph IQ["INSIGHTIQ - AI-POWERED BUSINESS INTELLIGENCE"]
         J["Streamlit Dashboard<br/>Natural Language Questions"]
         K["FastAPI Backend"]
         L["AI Query Engine"]
@@ -51,16 +53,21 @@ flowchart TB
         O["Read-only Database Layer"]
         P["Query Results"]
         Q["Gemini Chart Generator"]
-        R["Plotly Visualizations<br/>Tables · CSV Export"]
+        R["Plotly Visualizations<br/>Tables and CSV Export"]
 
-        J --> K --> L --> M --> N --> O
-        P --> Q --> R
+        J --> K
+        K --> L
+        L --> M
+        M --> N
+        N --> O
+        O --> P
+        P --> Q
+        Q --> R
         R --> J
     end
 
     E --> O
     O --> C
-    O --> P
 
     classDef source fill:#243447,stroke:#60a5fa,color:#ffffff
     classDef processing fill:#243b35,stroke:#34d399,color:#ffffff
@@ -71,10 +78,35 @@ flowchart TB
     class B,D,E,F,G,H,I processing
     class J,K,L,M,Q,R ai
     class N,O security
+```
+
+### Project relationship
+
+DataPulse creates and maintains the analytics layer. InsightIQ consumes approved data to answer business questions through a natural-language interface.
 
 ---
 
-# Part A — DataPulse
+## 2. Technology Stack
+
+| Area | Technologies |
+|---|---|
+| Programming | Python 3.12 |
+| Database | PostgreSQL |
+| Data ingestion | Python, psycopg |
+| Transformation | dbt Core, dbt-postgres |
+| Orchestration | Apache Airflow DAG |
+| CI | GitHub Actions |
+| AI / LLM | Google Gemini API |
+| Backend | FastAPI |
+| Frontend | Streamlit |
+| SQL validation | SQLGlot |
+| Visualization | Plotly |
+| Testing | pytest, dbt tests |
+| Version control | Git, GitHub |
+
+---
+
+# Part A - DataPulse
 
 ## 3. Overview
 
@@ -108,6 +140,7 @@ NovaMart represents a retail/e-commerce business.
 ### Analytics models
 
 **Staging models**
+
 - stg_customers
 - stg_products
 - stg_orders
@@ -115,6 +148,7 @@ NovaMart represents a retail/e-commerce business.
 - stg_payments
 
 **Analytics marts**
+
 - dim_customers
 - fct_orders
 - fct_revenue_by_category
@@ -232,18 +266,19 @@ CI uses temporary credentials and does not require access to the developer's loc
 
 ---
 
-# Part B — InsightIQ
+# Part B - InsightIQ
 
 ## 6. Overview
 
 InsightIQ is an AI-powered business intelligence assistant that allows users to query retail data using natural language.
 
-InsightIQ uses Gemini to interpret questions and generate SQL, validates the generated query, executes it against PostgreSQL, and displays the results as charts or tables.
-
 Instead of manually writing SQL, users can ask questions such as:
+
 - Show monthly completed revenue for 2026.
 - Which category had the highest revenue in May 2026?
 - How many completed orders were received each month?
+
+InsightIQ uses Gemini to interpret questions and generate SQL, validates the generated query, executes it against PostgreSQL, and displays the results as charts or tables.
 
 ### Dashboard Preview
 
@@ -261,26 +296,25 @@ Instead of manually writing SQL, users can ask questions such as:
 
 ![SQL Results](docs/screenshots/insightiq-sql-results.png)
 
-
 ## 7. InsightIQ Architecture
 
 ```mermaid
 flowchart TD
-    A[User] --> B[Streamlit Frontend]
-    B --> C[FastAPI Backend]
-    C --> D[AI Query Engine]
-    D --> E[Gemini SQL Generator]
-    E --> F[Generated SQL]
-    F --> G[SQLGlot Validator]
-    G --> H[Query Intent Validator]
-    H --> I[Read-only Database Layer]
-    I --> J[(PostgreSQL)]
-    J --> K[Query Results]
-    K --> L[Gemini Chart Generator]
-    L --> M[Chart Configuration]
+    A["User"] --> B["Streamlit Frontend"]
+    B --> C["FastAPI Backend"]
+    C --> D["AI Query Engine"]
+    D --> E["Gemini SQL Generator"]
+    E --> F["Generated SQL"]
+    F --> G["SQLGlot Validator"]
+    G --> H["Query Intent Validator"]
+    H --> I["Read-only Database Layer"]
+    I --> J[("PostgreSQL")]
+    J --> K["Query Results"]
+    K --> L["Gemini Chart Generator"]
+    L --> M["Chart Configuration"]
     M --> B
-    B --> N[Plotly Charts]
-    B --> O[Results Table and CSV Export]
+    B --> N["Plotly Charts"]
+    B --> O["Results Table and CSV Export"]
 ```
 
 ## 8. Natural Language to SQL Workflow
@@ -317,7 +351,7 @@ The application connects using a dedicated `insightiq_reader` account rather tha
 
 The database account has SELECT access only to the approved tables.
 
-**Important:** These controls form a portfolio-level security baseline, not a complete production-grade SQL security framework. Additional schema-aware validation, resource controls, and adversarial testing would be required before production deployment.
+**Security limitation:** These controls form a portfolio-level security baseline, not a complete production-grade SQL security framework. Additional schema-aware validation, resource controls, and adversarial testing would be required before production deployment.
 
 ## 10. InsightIQ Frontend
 
@@ -354,7 +388,7 @@ The current automated test suite contains 16 tests.
 
 ---
 
-# 12. Repository Structure
+## 12. Repository Structure
 
 ```text
 data-platform-ai-lab/
@@ -404,6 +438,12 @@ data-platform-ai-lab/
 │   └── tests/
 │
 ├── docs/
+│   └── screenshots/
+│       ├── insightiq-dashboard.png
+│       ├── insightiq-monthly-revenue.png
+│       ├── insightiq-category-analysis.png
+│       └── insightiq-sql-results.png
+│
 ├── requirements.txt
 ├── requirements-dev.txt
 ├── pytest.ini
@@ -413,37 +453,37 @@ data-platform-ai-lab/
 
 ---
 
-# 13. Local Setup
+## 13. Local Setup
 
-## Prerequisites
+### Prerequisites
 
 - Python 3.12
 - PostgreSQL
 - Git
 - Google Gemini API key for InsightIQ
 
-## Step 1: Clone the repository
+### Step 1: Clone the repository
 
 ```powershell
 git clone https://github.com/Sanskrutiii/data-platform-ai-lab.git
 cd data-platform-ai-lab
 ```
 
-## Step 2: Create a virtual environment
+### Step 2: Create a virtual environment
 
 ```powershell
 python -m venv venv-new
 .\venv-new\Scripts\Activate.ps1
 ```
 
-## Step 3: Install dependencies
+### Step 3: Install dependencies
 
 ```powershell
 pip install -r requirements.txt
 pip install -r requirements-dev.txt
 ```
 
-## Step 4: Configure environment variables
+### Step 4: Configure environment variables
 
 Create a `.env` file in the project root.
 
@@ -462,7 +502,7 @@ Never commit `.env` or database credentials.
 
 For InsightIQ, configure a dedicated read-only database user with access only to approved tables. Do not use the PostgreSQL administrator account for application execution.
 
-## Step 5: Create the database and source schema
+### Step 5: Create the database and source schema
 
 Create a PostgreSQL database named `novamart`, then execute:
 
@@ -470,7 +510,7 @@ Create a PostgreSQL database named `novamart`, then execute:
 psql -U postgres -d novamart -f .\datapulse\schema.sql
 ```
 
-## Step 6: Configure dbt
+### Step 6: Configure dbt
 
 Configure the `novamart_dbt` profile in:
 
@@ -478,19 +518,19 @@ Configure the `novamart_dbt` profile in:
 
 Use your local PostgreSQL credentials and the `analytics` target schema.
 
-## Step 7: Load source data
+### Step 7: Load source data
 
 ```powershell
 python .\datapulse\ingestion\load_data.py
 ```
 
-## Step 8: Run DataPulse
+### Step 8: Run DataPulse
 
 ```powershell
 python .\datapulse\orchestration\pipeline_runner.py
 ```
 
-## Step 9: Start InsightIQ backend
+### Step 9: Start InsightIQ backend
 
 Open a terminal from the repository root:
 
@@ -506,7 +546,7 @@ API documentation:
 
 `http://127.0.0.1:8000/docs`
 
-## Step 10: Start InsightIQ frontend
+### Step 10: Start InsightIQ frontend
 
 Open another terminal, activate the virtual environment, and run:
 
@@ -518,7 +558,7 @@ The Streamlit dashboard will open in your browser.
 
 ---
 
-# 14. Project Status
+## 14. Project Status
 
 | Capability | Status |
 |---|---|
@@ -544,9 +584,10 @@ The Streamlit dashboard will open in your browser.
 
 ---
 
-# 15. Future Enhancements
+## 15. Future Enhancements
 
 ### DataPulse
+
 - Deploy the Airflow orchestration runtime.
 - Add ingestion-based change tracking for late-arriving updates.
 - Improve refund and net revenue modelling.
@@ -554,6 +595,7 @@ The Streamlit dashboard will open in your browser.
 - Introduce pipeline monitoring and alerting.
 
 ### InsightIQ
+
 - Improve schema-aware SQL validation.
 - Add richer business metric definitions and semantic context.
 - Add query execution observability.
